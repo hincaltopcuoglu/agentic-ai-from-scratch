@@ -1,5 +1,6 @@
 import json
 from registry import ToolRegistry
+from tools.exceptions import ToolNotFoundError, ToolExecutionError
 
 
 class ToolDispatcher:
@@ -13,8 +14,11 @@ class ToolDispatcher:
         tool = self.registry.get_tool(tool_name)
 
         if tool is None:
-            raise ValueError(f"Unknown tool: {tool_name}")
+            raise ToolNotFoundError(f"Unknown tool: {tool_name}")
 
         arguments = json.loads(tool_call.function.arguments)
 
-        return tool.execute(**arguments)
+        try:
+            return tool.execute(**arguments)
+        except (ValueError, TypeError, ZeroDivisionError, SyntaxError) as e:
+            raise ToolExecutionError(str(e)) from e

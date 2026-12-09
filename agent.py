@@ -1,5 +1,6 @@
 from llm_client import client
 from tool_schemas import tools
+from tools.exceptions import ToolError
 
 
 class Agent:
@@ -57,7 +58,16 @@ class Agent:
                 tool_call_count += 1
 
                 print(f"Executing tool: {tool_call.function.name}")
-                result = self.dispatcher.dispatch(tool_call)
+                try:
+                    # raise RuntimeError("Unexpected test error")
+                    result = self.dispatcher.dispatch(tool_call)
+                except ToolError as e:
+                    result = f"Tool error: {e}"
+
+                except Exception as e:
+                    # result = "Unexpected internal error occured."
+                    print(f"Unexpected error: {type(e).__name__}: {e}")
+                    return "An internal error occurred while executing a tool."
 
                 messages.append(
                     {
