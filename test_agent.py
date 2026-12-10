@@ -10,7 +10,7 @@ agent = Agent(dispatcher=dispatcher, max_iterations=5)
 
 
 response = agent.run(
-    "Bana 10 farklı matematiksel işlem yap. Her işlem için hesap makinesini kullan."
+    "10 / 0 işlemini hesap makinesiyle hesapla. Hata alırsan aynı işlemi tekrar dene."
 )
 
 
