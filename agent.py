@@ -9,9 +9,10 @@ class Agent:
         self.dispatcher = dispatcher
         self.max_iterations = max_iterations
         self.max_tool_calls = max_tool_calls
+        self.failed_calls = set()
 
     def run(self, user_input):
-
+        self.failed_calls.clear()
         tool_call_count = 0
         messages = [{"role": "user", "content": user_input}]
 
@@ -34,6 +35,24 @@ class Agent:
             messages.append(message.model_dump(exclude_none=True))
 
             for index, tool_call in enumerate(message.tool_calls):
+                name = tool_call.function.name
+                arguments = tool_call.function.arguments
+                call_key = (name, arguments)
+
+                if call_key in self.failed_calls:
+                    print("Repeated failed tool call blocked.")
+                    return "Agent stopped: This tool call has already failed."
+                    # result = "Tool call blocked: This exact call has already failed."
+                    # print("BLOCKED:", result)
+                    # messages.append(
+                    # {
+                    #    "role": "tool",
+                    #    "tool_call_id": tool_call.id,
+                    #    "consent": result,
+                    # }
+                    # )
+                # continue
+
                 if tool_call_count >= self.max_tool_calls:
                     for remaining_call in message.tool_calls[index:]:
                         messages.append(
@@ -62,6 +81,7 @@ class Agent:
                     # raise RuntimeError("Unexpected test error")
                     result = self.dispatcher.dispatch(tool_call)
                 except ToolError as e:
+                    self.failed_calls.add(call_key)
                     result = f"Tool error: {e}"
 
                 except Exception as e:

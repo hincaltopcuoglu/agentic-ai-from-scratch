@@ -20,18 +20,8 @@ class CalculatorTool(BaseTool):
 
     def execute(self, expression):
 
-        try:
-            tree = ast.parse(expression, mode="eval")
-            return self._evaluate(tree.body)
-
-        except (
-            ValueError,
-            TypeError,
-            ZeroDivisionError,
-            OverflowError,
-            SyntaxError,
-        ) as e:
-            return f"Calculation error: {e}"
+        tree = ast.parse(expression, mode="eval")
+        return self._evaluate(tree.body)
 
     def _evaluate(self, node):
 
